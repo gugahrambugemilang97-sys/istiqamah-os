@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-sage-50: #f3f7f4;
+  --color-sage-100: #e3ede6;
+  --color-sage-500: #4f7d64;
+  --color-sage-600: #3e6a52;
+  --color-sage-700: #2f523f;
+  --color-sand-50: #faf8f3;
+  --color-sand-100: #f2eee4;
+  --color-night-900: #0f1513;
+  --color-night-800: #17201c;
+  --color-night-700: #223029;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  @apply bg-sand-50 text-stone-800 antialiased dark:bg-night-900 dark:text-stone-100;
+}
+
+/* Mode ramah lansia: font besar & kontras tinggi */
+html.elder {
+  font-size: 19px;
+}
+html.elder body {
+  @apply text-black dark:text-white;
+}
+
+.no-select {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}

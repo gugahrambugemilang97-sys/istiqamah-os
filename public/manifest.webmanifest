@@ -1,0 +1,16 @@
+{
+  "name": "Istiqamah OS",
+  "short_name": "Istiqamah",
+  "description": "Prayer-Anchored Life & Productivity OS: tenang, privat, bebas iklan.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#faf8f3",
+  "theme_color": "#3e6a52",
+  "lang": "id",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
