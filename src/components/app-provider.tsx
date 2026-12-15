@@ -1,7 +1,8 @@
 "use client";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useIstiqamah } from "@/hooks/use-istiqamah";
-import { flushOutbox, httpTransport } from "@/lib/sync/outbox";
+import { cachedAccount, sendHalaqahSignals, syncNow } from "@/lib/sync/cloud";
+import { keyring } from "@/lib/crypto/e2ee";
 
 type AppState = ReturnType<typeof useIstiqamah>;
 const Ctx = createContext<AppState | null>(null);
@@ -32,13 +33,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Delta sync: kirim outbox saat online, berkala tiap 60 detik.
-  // Fase 1 belum punya backend persisten, jadi pengiriman hanya aktif bila
-  // NEXT_PUBLIC_SYNC_ENABLED=1; tanpa itu outbox tetap tersimpan di perangkat.
+  // Sinkronisasi cloud terenkripsi: berjalan bila sudah masuk akun & kunci privasi terbuka.
+  // Data tetap lokal-dulu; gagal jaringan hanya menunda (outbox + backoff).
+  const doneFardhu = state.todayLogs
+    .filter((l) => l.execution_status !== "MISSED" && l.execution_status !== "UDZUR_EXEMPT")
+    .map((l) => state.habits.find((h) => h.id === l.habit_id))
+    .filter((h) => h?.category === "FARDHU" && h.anchor_prayer)
+    .map((h) => h!.anchor_prayer as string)
+    .sort()
+    .join(",");
   useEffect(() => {
-    if (process.env.NEXT_PUBLIC_SYNC_ENABLED !== "1") return;
     const run = () => {
-      if (navigator.onLine) void flushOutbox(httpTransport).catch(() => {});
+      if (!navigator.onLine || !cachedAccount()) return;
+      // Sinyal Halaqah hanya berisi "shalat X sudah" dan tidak butuh kunci privasi
+      void sendHalaqahSignals(state.today, doneFardhu ? doneFardhu.split(",") : []).catch(() => {});
+      if (keyring.get()) void syncNow().catch(() => {});
     };
     run();
     const id = setInterval(run, 60_000);
@@ -47,7 +56,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       clearInterval(id);
       window.removeEventListener("online", run);
     };
-  }, []);
+  }, [state.today, doneFardhu]);
 
   if (!mounted) {
     return (

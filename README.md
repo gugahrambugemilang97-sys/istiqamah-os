@@ -42,6 +42,21 @@ Butuh Node.js 20+. Service worker hanya aktif di mode produksi (`npm run build &
 | Zakat mal | Nisab 85 g emas, gabungan harta, perniagaan dikurangi utang, zakat penghasilan bulanan, hitung mundur haul 354 hari, nominal terenkripsi | `src/lib/zakat/calc.ts`, `src/app/amal/zakat` |
 | Kelola target | Aktif/nonaktif amalan sunnah sebagai target indeks, tambah habit sendiri | `src/app/amal` |
 
+## Fase 3: cloud & sosial
+
+| Area | Isi | Lokasi |
+|---|---|---|
+| Skema cloud | PostgreSQL 16 + Row-Level Security; query pengguna berjalan sebagai peran `app_user` dengan `app.user_id`. Migrasi idempoten dipasang otomatis saat request pertama | `db/migrations/001_cloud.sql`, `src/server/migrate.ts` |
+| Akun | Daftar/masuk (scrypt), sesi cookie httpOnly (token disimpan sebagai SHA-256), perlindungan CSRF (JSON + cek Origin) | `src/server/services/auth.ts`, `src/app/api/auth` |
+| Sinkronisasi zero-knowledge | Setiap record dienkripsi utuh (AES-256-GCM, AAD `sync:tabel:id`) sebelum dikirim. Server hanya menyimpan amplop. Push idempoten, konflik versi → versi server menang, pull delta berbasis cursor | `src/lib/sync/cloud.ts`, `src/server/services/sync.ts` |
+| Multi-perangkat | Vault (master key terbungkus passphrase) disimpan di akun; perangkat baru mengunduh lalu membuka dengan passphrase. Lokasi tidak pernah ikut tersinkron | `reconcileVault()` |
+| Halaqah | Lingkaran privat maks. 7, kode undangan, rasio anonim ("2 dari 3 anggota telah Subuh") lewat fungsi agregat; anggota tidak bisa melihat daftar anggota lain maupun sinyal individu; ringkasan disembunyikan bila < 3 anggota berbagi | `src/server/services/halaqah.ts`, `src/app/amal/halaqah` |
+| Doa Wall | Anonim secara default, kedaluwarsa 7 hari, aamiin sekali per orang | idem |
+
+Konfigurasi: set `DATABASE_URL` (mis. dari integrasi Neon di Vercel). Tanpa itu, API cloud mengembalikan 503 dan aplikasi tetap berjalan lokal.
+
+**Catatan desain.** Tabel domain (ibadah_logs, tasks, dst.) tidak disimpan relasional di server, melainkan sebagai amplop terenkripsi di `sync_records`. Ini menyimpang dari skema acuan demi zero-knowledge: server memang tidak bisa membaca data ibadah. Kata sandi akun dan passphrase privasi terpisah; lupa passphrase berarti data terenkripsi tidak bisa dipulihkan.
+
 ## Asumsi fikih (bukan fatwa)
 
 Aplikasi ini alat bantu. Semua nilai di bawah dapat dikalibrasi, dan sebaiknya diverifikasi dengan ahli/otoritas setempat.
@@ -69,9 +84,9 @@ Aplikasi ini alat bantu. Semua nilai di bawah dapat dikalibrasi, dan sebaiknya d
 - Pelacak pemulihan kebiasaan buruk + amal pengganti
 - Argon2id via WASM (`kdf` v2), i18n (EN, Arab RTL)
 
-**Fase 3: Cloud & sosial**
-- PostgreSQL 16 + RLS dari skema acuan, endpoint push/pull delta sync dengan deteksi konflik `sync_version`
-- Auth + vault (`encrypted_master_key`) multi-perangkat
-- Halaqah privat (maks. 7) dengan agregat anonim via Redis + Doa Wall anonim (tanpa leaderboard)
-- Mode Keluarga (sub-profil anak, poin kebaikan)
-- Paket Gratis / Pro / Pro + Wakaf, sinkronisasi Google/Apple Calendar
+**Sisa Fase 3 (berikutnya)**
+- Mode Keluarga (sub-profil anak, poin kebaikan); tabel lokal sudah ada dan otomatis ikut sinkron terenkripsi
+- Paket Gratis / Pro / Pro + Wakaf (tabel `subscriptions` sudah ada; butuh payment gateway)
+- Sinkronisasi Google/Apple Calendar untuk task board
+- Rate limiting login, reset kata sandi lewat email, opsi "ingat kunci di perangkat ini"
+- Redis untuk counter Halaqah bila skala membutuhkan (saat ini agregat Postgres)
