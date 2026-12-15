@@ -29,7 +29,8 @@ describe("jadwal shalat (Kemenag, Jakarta)", () => {
   it("ihtiyath menggeser waktu sesuai menit yang diatur", () => {
     const zero = computePrayerSchedule(at(2026, 12, 14, 12), JAKARTA, { ...KEMENAG, ihtiyath: ZERO_IHTIYATH });
     for (const p of ["fajr", "dhuhr", "asr", "maghrib", "isha"] as const) {
-      expect(Math.round((s[p].getTime() - zero[p].getTime()) / 60000)).toBe(2);
+      // Kemenag memakai pembulatan ke atas, jadi selisih tetap persis sama dengan ihtiyath
+      expect(Math.round((s[p].getTime() - zero[p].getTime()) / 60000)).toBe(KEMENAG.ihtiyath[p]);
     }
   });
 

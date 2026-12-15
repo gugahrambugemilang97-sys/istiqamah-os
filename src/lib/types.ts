@@ -129,3 +129,51 @@ export interface PrayerAnchoredTask extends SyncMeta {
   external_calendar_event_id?: string | null;
   is_completed: boolean;
 }
+
+export interface TahfidzSrsCard extends SyncMeta {
+  id: UUID;
+  user_id: UUID;
+  surah_number: number;
+  ayah_start: number;
+  ayah_end: number;
+  mastery_level: "BARU" | "RAGU" | "MUTQIN";
+  ease_factor: number;
+  interval_days: number;
+  repetitions: number;
+  mutasyabihat_refs: { surah: number; ayah: number }[];
+  last_reviewed_at?: string | null;
+  next_review_at: string;
+}
+
+export type JournalType = "TADABBUR_AYAT" | "KAJIAN_NOTE" | "MUHASABAH_MALAM";
+
+export interface TadabburJournal extends SyncMeta {
+  id: UUID;
+  user_id: UUID;
+  entry_type: JournalType;
+  surah_number?: number | null;
+  ayah_number?: number | null;
+  encrypted_content: string;
+  iv: string;
+  converted_habit_id?: UUID | null;
+}
+
+/** Isi jurnal setelah didekripsi */
+export interface JournalContent {
+  title: string;
+  body: string;
+  /** Jawaban prompt muhasabah (opsional) */
+  answers?: Record<string, string>;
+}
+
+export interface ZakatPortfolio extends SyncMeta {
+  id: UUID;
+  user_id: UUID;
+  asset_type: "EMAS_PERAK" | "TABUNGAN_DEPOSITO" | "SAHAM_REKSADANA" | "PERNIAGAAN" | "PENGHASILAN";
+  encrypted_amount: string;
+  iv: string;
+  nisab_reached_date?: DateKey | null;
+  next_haul_due_date?: DateKey | null;
+  is_paid_current_cycle: boolean;
+  updated_at: string;
+}

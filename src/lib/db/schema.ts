@@ -4,7 +4,10 @@ import type {
   IbadahLog,
   PrayerAnchoredTask,
   SafarSession,
+  TadabburJournal,
+  TahfidzSrsCard,
   UdzurCycle,
+  ZakatPortfolio,
   UserFikihSettings,
 } from "../types";
 import type { WrappedVault } from "../crypto/e2ee";
@@ -68,9 +71,9 @@ export class IstiqamahDB extends Dexie {
   family_profiles!: EntityTable<{ id: string; [k: string]: unknown }, "id">;
   puasa_qadha_ledger!: EntityTable<{ id: string; [k: string]: unknown }, "id">;
   quran_khatam_plans!: EntityTable<{ id: string; [k: string]: unknown }, "id">;
-  tahfidz_srs_cards!: EntityTable<{ id: string; [k: string]: unknown }, "id">;
-  tadabbur_journals!: EntityTable<{ id: string; [k: string]: unknown }, "id">;
-  zakat_portfolios!: EntityTable<{ id: string; [k: string]: unknown }, "id">;
+  tahfidz_srs_cards!: EntityTable<TahfidzSrsCard, "id">;
+  tadabbur_journals!: EntityTable<TadabburJournal, "id">;
+  zakat_portfolios!: EntityTable<ZakatPortfolio, "id">;
   outbox!: EntityTable<OutboxEntry, "seq">;
   sync_state!: EntityTable<SyncState, "key">;
   vault!: EntityTable<VaultRow, "key">;

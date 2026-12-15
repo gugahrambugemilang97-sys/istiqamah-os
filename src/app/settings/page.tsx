@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { Lock, LockOpen, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
+import { UnlockForm } from "@/components/vault-gate";
 import { useApp } from "@/components/app-provider";
 import { getDb } from "@/lib/db/schema";
 import { endSafar, endUdzur, readUdzurNote, saveSettings, startSafar, startUdzur } from "@/lib/db/repo";
-import { createVault, keyring, unlockVault } from "@/lib/crypto/e2ee";
+import { keyring } from "@/lib/crypto/e2ee";
+import { KEMENAG_IHTIYATH } from "@/lib/db/repo";
 import { METHOD_LABELS, PRAYER_LABELS } from "@/lib/fikih/prayer-times";
 import { detectSafar } from "@/lib/fikih/safar";
 import { CALCULATION_METHODS, FARDHU_PRAYERS, type CalculationMethodCode, type UdzurCycle } from "@/lib/types";
@@ -24,10 +26,8 @@ const btnGhost = "rounded-xl border border-stone-200 px-3 py-2 text-sm dark:bord
 
 export default function SettingsPage() {
   const { settings, today, activeUdzur, activeSafar, outboxCount, coords } = useApp();
-  const vault = useLiveQuery(() => getDb().vault.get("vault"), []);
   const [msg, setMsg] = useState<string | null>(null);
   const [unlocked, setUnlocked] = useState(false);
-  const [pass, setPass] = useState("");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   const [savedNote, setSavedNote] = useState<string | null>(null);
@@ -159,6 +159,12 @@ export default function SettingsPage() {
             ))}
           </div>
         </div>
+        <button
+          className={btnGhost}
+          onClick={() => run(() => saveSettings({ calculation_method: "KEMENAG", ihtiyath_minutes: KEMENAG_IHTIYATH }), "Preset Kemenag dipulihkan")}
+        >
+          Pulihkan preset Kemenag (cocok dengan tabel resmi)
+        </button>
         <label className="block text-sm">
           Koreksi tanggal Hijriah: {settings.hijri_offset > 0 ? "+" : ""}
           {settings.hijri_offset} hari
@@ -265,44 +271,7 @@ export default function SettingsPage() {
       </Card>
 
       <Card title="Kunci privasi (E2EE)">
-        <p className="text-xs text-stone-500">
-          Catatan sensitif dienkripsi AES-256-GCM di perangkat dengan kunci dari passphrase Anda (PBKDF2-SHA256, 600.000 iterasi).
-          Passphrase tidak pernah disimpan atau dikirim. Jika lupa, data terenkripsi tidak dapat dipulihkan.
-        </p>
-        {unlocked ? (
-          <button className={btnGhost + " flex items-center gap-1"} onClick={() => { keyring.lock(); setUnlocked(false); setSavedNote(null); }}>
-            <Lock size={14} /> Kunci sekarang
-          </button>
-        ) : (
-          <div className="flex gap-2">
-            <input
-              type="password"
-              className={inputCls}
-              placeholder={vault ? "Passphrase" : "Buat passphrase (min. 8 karakter)"}
-              value={pass}
-              onChange={(e) => setPass(e.target.value)}
-            />
-            <button
-              className={btn + " flex items-center gap-1"}
-              disabled={busy || pass.length < 8}
-              onClick={() =>
-                run(async () => {
-                  if (vault) {
-                    keyring.set(await unlockVault(vault, pass));
-                  } else {
-                    const { vault: v, masterKey } = await createVault(pass);
-                    await getDb().vault.put({ key: "vault", ...v });
-                    keyring.set(masterKey);
-                  }
-                  setPass("");
-                  setUnlocked(true);
-                }, "Kunci privasi terbuka untuk sesi ini")
-              }
-            >
-              <LockOpen size={14} /> {vault ? "Buka" : "Buat"}
-            </button>
-          </div>
-        )}
+        <UnlockForm onUnlocked={() => setUnlocked(true)} />
       </Card>
 
       <Card title="Sinkronisasi">

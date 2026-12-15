@@ -1,6 +1,10 @@
 "use client";
 import { useState } from "react";
-import { Compass, Droplets, Luggage, Sparkles, UtensilsCrossed } from "lucide-react";
+import Link from "next/link";
+import { useLiveQuery } from "dexie-react-hooks";
+import { getDb } from "@/lib/db/schema";
+import { isDue } from "@/lib/quran/srs";
+import { BookOpenText, Compass, Droplets, Luggage, NotebookPen, Sparkles, UtensilsCrossed } from "lucide-react";
 import clsx from "clsx";
 import { useApp } from "@/components/app-provider";
 import { PrayerCard } from "@/components/prayer-card";
@@ -65,7 +69,11 @@ export default function TodayPage() {
   const next = nextPrayer(schedule, now);
   const minsToNext = next ? Math.max(0, Math.round((next.at.getTime() - now.getTime()) / 60000)) : null;
 
-  const sunnahCodes = context.mode === "UDZUR" ? [] : ["QABLIYAH_FAJR", "DHUHA", "WITIR", "DZIKIR_PAGI", "DZIKIR_PETANG", "SEDEKAH"];
+  const customCodes = habits.filter((h) => h.category === "CUSTOM" && h.user_id && h.is_active && !h.deleted_at).map((h) => h.code);
+  const sunnahCodes = context.mode === "UDZUR" ? customCodes : ["QABLIYAH_FAJR", "DHUHA", "WITIR", "DZIKIR_PAGI", "DZIKIR_PETANG", "SEDEKAH", ...customCodes];
+  const tahfidzCards = useLiveQuery(() => getDb().tahfidz_srs_cards.toArray(), []) ?? [];
+  const murajaahDue = tahfidzCards.filter((c) => !c.deleted_at && isDue(c, now)).length;
+  const afterIsha = now.getTime() >= schedule.isha.getTime();
 
   return (
     <div className="space-y-5">
@@ -118,6 +126,23 @@ export default function TodayPage() {
               </div>
             </div>
           ))}
+        </section>
+      )}
+
+      {(murajaahDue > 0 || afterIsha) && (
+        <section className="grid gap-2">
+          {murajaahDue > 0 && (
+            <Link href="/amal/tahfidz" className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 text-sm dark:bg-night-800">
+              <BookOpenText size={18} className="text-sage-600" />
+              {murajaahDue} hafalan jatuh tempo muraja&apos;ah
+            </Link>
+          )}
+          {afterIsha && (
+            <Link href="/amal/jurnal" className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 text-sm dark:bg-night-800">
+              <NotebookPen size={18} className="text-sage-600" />
+              Muhasabah sebelum tidur (terenkripsi)
+            </Link>
+          )}
         </section>
       )}
 
@@ -200,7 +225,7 @@ export default function TodayPage() {
       {sunnahCodes.length > 0 && (
         <section>
           <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-stone-400">
-            Sunnah & dzikir {context.relaxSunnahTargets && <span className="normal-case">(dilonggarkan saat safar)</span>}
+            Sunnah, dzikir & habit {context.relaxSunnahTargets && <span className="normal-case">(dilonggarkan saat safar)</span>}
           </h2>
           <div className="flex flex-wrap gap-2">
             {sunnahCodes.map((code) => {
