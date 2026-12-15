@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // File migrasi SQL dibaca saat runtime oleh ensureSchema(); sertakan dalam bundle serverless
+  outputFileTracingIncludes: { "/api/**": ["./db/migrations/**"] },
   async headers() {
     return [
       {

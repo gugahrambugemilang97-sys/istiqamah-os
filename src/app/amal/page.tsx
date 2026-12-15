@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { BookOpenText, Calculator, CircleDot, NotebookPen, Plus } from "lucide-react";
+import { BookOpenText, Calculator, CircleDot, NotebookPen, Plus, Users } from "lucide-react";
 import clsx from "clsx";
 import { useApp } from "@/components/app-provider";
 import { PageHeader } from "@/components/page-header";
@@ -22,6 +22,7 @@ export default function AmalPage() {
     { href: "/amal/tahfidz", icon: BookOpenText, title: "Tahfidz & muraja'ah", hint: due ? `${due} hafalan jatuh tempo` : "Jadwal muraja'ah otomatis" },
     { href: "/amal/jurnal", icon: NotebookPen, title: "Jurnal tadabbur & muhasabah", hint: "Terenkripsi end-to-end" },
     { href: "/amal/zakat", icon: Calculator, title: "Zakat mal & haul", hint: "Nominal terenkripsi" },
+    { href: "/amal/halaqah", icon: Users, title: "Halaqah", hint: "Lingkaran privat & Doa Wall" },
   ];
 
   const manageable = habits.filter((h) => h.category !== "FARDHU" && !h.deleted_at);

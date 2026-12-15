@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { MapPin } from "lucide-react";
 import { UnlockForm } from "@/components/vault-gate";
+import { CloudAccount } from "@/components/cloud-account";
 import { useApp } from "@/components/app-provider";
 import { getDb } from "@/lib/db/schema";
 import { endSafar, endUdzur, readUdzurNote, saveSettings, startSafar, startUdzur } from "@/lib/db/repo";
@@ -274,10 +275,8 @@ export default function SettingsPage() {
         <UnlockForm onUnlocked={() => setUnlocked(true)} />
       </Card>
 
-      <Card title="Sinkronisasi">
-        <p className="text-sm text-stone-500">
-          {outboxCount} perubahan menunggu di antrean lokal. Data tetap utuh di perangkat; sinkronisasi cloud aktif di fase backend.
-        </p>
+      <Card title="Akun & sinkronisasi cloud">
+        <CloudAccount />
       </Card>
     </div>
   );
