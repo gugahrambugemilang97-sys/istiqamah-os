@@ -5,6 +5,7 @@ import {
   Madhab,
   PrayerTimes,
   Qibla,
+  Rounding,
   SunnahTimes,
 } from "adhan";
 import type { CalculationMethodCode, FardhuPrayer, IhtiyathMinutes, MadhabAsr } from "../types";
@@ -25,7 +26,7 @@ export interface DailyPrayerSchedule {
   imsak: Date;
   fajr: Date;
   sunrise: Date;
-  /** Awal waktu Dhuha (asumsi: syuruq + 15 menit, ±matahari setinggi tombak) */
+  /** Awal waktu Dhuha: matahari setinggi 4,5° (± "setinggi tombak") + ihtiyath 2 menit, seperti tabel Kemenag */
   dhuhaStart: Date;
   dhuhr: Date;
   asr: Date;
@@ -62,6 +63,8 @@ export function buildParameters(settings: PrayerSettings): CalculationParameters
       params = CalculationMethod.Other();
       params.fajrAngle = 20;
       params.ishaAngle = 18;
+      // Tabel Kemenag membulatkan ke atas (detik berapa pun = menit berikutnya)
+      params.rounding = Rounding.Up;
       break;
     case "MWL":
       params = CalculationMethod.MuslimWorldLeague();
@@ -84,6 +87,24 @@ export function buildParameters(settings: PrayerSettings): CalculationParameters
 }
 
 /** Semua kalkulasi 100% di perangkat: koordinat tidak pernah dikirim ke server. */
+/** Ketinggian matahari untuk awal Dhuha (derajat) dan ihtiyath-nya (menit). */
+export const DHUHA_SUN_ALTITUDE = 4.5;
+export const DHUHA_IHTIYATH_MIN = 2;
+
+/**
+ * Waktu matahari mencapai ketinggian `DHUHA_SUN_ALTITUDE` di pagi hari.
+ * Trik: adhan menghitung Subuh sebagai saat matahari berada `fajrAngle` derajat
+ * DI BAWAH ufuk; sudut negatif berarti di atas ufuk.
+ */
+function dhuhaStart(c: Coordinates, date: Date, rounding: CalculationParameters["rounding"]): Date {
+  const p = CalculationMethod.Other();
+  p.fajrAngle = -DHUHA_SUN_ALTITUDE;
+  p.ishaAngle = 18;
+  p.rounding = rounding;
+  p.adjustments.fajr = DHUHA_IHTIYATH_MIN;
+  return new PrayerTimes(c, date, p).fajr;
+}
+
 export function computePrayerSchedule(
   date: Date,
   coords: Coords,
@@ -98,7 +119,7 @@ export function computePrayerSchedule(
     imsak: new Date(pt.fajr.getTime() - 10 * 60000),
     fajr: pt.fajr,
     sunrise: pt.sunrise,
-    dhuhaStart: new Date(pt.sunrise.getTime() + 15 * 60000),
+    dhuhaStart: dhuhaStart(c, date, params.rounding),
     dhuhr: pt.dhuhr,
     asr: pt.asr,
     maghrib: pt.maghrib,

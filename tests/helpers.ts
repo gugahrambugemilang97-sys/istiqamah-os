@@ -5,7 +5,7 @@ export const JAKARTA = { latitude: -6.1754, longitude: 106.8272 };
 export const KEMENAG: PrayerSettings = {
   method: "KEMENAG",
   madhab: "SHAFI",
-  ihtiyath: { fajr: 2, dhuhr: 2, asr: 2, maghrib: 2, isha: 2 },
+  ihtiyath: { fajr: 2, dhuhr: 3, asr: 2, maghrib: 2, isha: 2 },
 };
 export const ZERO_IHTIYATH = { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 };
 

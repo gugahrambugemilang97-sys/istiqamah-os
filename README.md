@@ -31,15 +31,26 @@ Butuh Node.js 20+. Service worker hanya aktif di mode produksi (`npm run build &
 | Privasi lokasi | Koordinat disimpan sebagai field `local_*` dan dibuang dari payload sync | `src/lib/db/repo.ts` |
 | PWA | Manifest, service worker (app shell offline), mode ramah lansia | `public/` |
 
+## Fase 2: yang sudah jadi
+
+| Area | Isi | Lokasi |
+|---|---|---|
+| Kalibrasi Kemenag | Pembulatan ke atas, ihtiyath Dzuhur 3 menit, Dhuha = matahari 4,5° + 2 menit. Diuji terhadap tabel resmi Bimas Islam Jakarta Desember 2026: selisih maks. 1 menit | `src/lib/fikih/prayer-times.ts`, `tests/kemenag-calibration.test.ts` |
+| Tasbih digital | Ketuk layar / spasi / Enter, haptic, preset dzikir, urutan setelah shalat 33·33·34, istighfar 100× otomatis tercatat | `src/lib/ibadah/tasbih.ts`, `src/app/amal/tasbih` |
+| Tahfidz SRS | SM-2 (kolom skema `ease_factor`, `interval_days`, `repetitions`), level BARU/RAGU/MUTQIN, 114 surah, peringatan mutasyabihat (kurasi awal 14 kelompok) | `src/lib/quran`, `src/app/amal/tahfidz` |
+| Jurnal | Tadabbur ayat, catatan kajian, muhasabah malam dengan prompt; isi terenkripsi E2EE (AAD per record); 1-click "Jadikan habit" | `src/lib/db/repo-fase2.ts`, `src/app/amal/jurnal` |
+| Zakat mal | Nisab 85 g emas, gabungan harta, perniagaan dikurangi utang, zakat penghasilan bulanan, hitung mundur haul 354 hari, nominal terenkripsi | `src/lib/zakat/calc.ts`, `src/app/amal/zakat` |
+| Kelola target | Aktif/nonaktif amalan sunnah sebagai target indeks, tambah habit sendiri | `src/app/amal` |
+
 ## Asumsi fikih (bukan fatwa)
 
 Aplikasi ini alat bantu. Semua nilai di bawah dapat dikalibrasi, dan sebaiknya diverifikasi dengan ahli/otoritas setempat.
 
-- **Kemenag RI**: Subuh −20°, Isya −18°, ihtiyath default 2 menit tiap waktu. Hasil bisa berbeda 1–5 menit dari tabel resmi Kemenag karena pembulatan, ketinggian lokasi, dan koreksi lokal. Kalibrasi terhadap tabel resmi ada di rencana Fase 2.
+- **Kemenag RI**: Subuh −20°, Isya −18°, ihtiyath 2 menit (Dzuhur 3 menit), pembulatan ke atas. Cocok ±1 menit dengan tabel resmi Jakarta; kota lain belum diverifikasi.
 - **Safar**: ambang 85 km dari lokasi rumah (dapat diubah).
 - **Awal waktu**: 30 menit pertama sejak masuk waktu (definisi produk, bukan batas syar'i).
 - **Bobot status**: Qadha dihitung 50%, Jamak/Qashar 100% (rukhsah), Missed 0%.
-- **Dhuha** dimulai syuruq + 15 menit. **Batas Isya** untuk penjadwalan memakai tengah malam syar'i.
+- **Dhuha** dimulai saat matahari setinggi 4,5° + 2 menit. **Batas Isya** untuk penjadwalan memakai tengah malam syar'i.
 - **Hijriah** memakai Umm al-Qura; gunakan koreksi offset untuk menyesuaikan hasil rukyat/sidang isbat.
 - **Udzur**: saat haid/nifas, Al-Kahfi disarankan lewat murattal, tanpa menyentuh mushaf.
 - **Haul zakat** (Fase 2): 354 hari Hijriah.
@@ -50,14 +61,13 @@ Aplikasi ini alat bantu. Semua nilai di bawah dapat dikalibrasi, dan sebaiknya d
 
 ## Rencana fase berikutnya
 
-**Fase 2: Ibadah & Al-Qur'an**
-- Manajemen habit (aktif/nonaktif target, habit custom, bobot), heatmap penuh & analisis waktu terlemah
-- Shalat sunnah lengkap, dzikir pagi/petang, tasbih digital (ketuk/spasi + haptic), pelacak puasa qadha
+**Sisa Fase 2 (berikutnya)**
+- Heatmap penuh & analisis waktu terlemah, pengaturan bobot habit
+- Shalat sunnah rawatib lengkap, teks dzikir pagi/petang, pelacak puasa qadha
 - Target khatam adaptif (per hari / per waktu shalat)
-- Tahfidz SRS (FSRS) dengan level BARU/RAGU/MUTQIN + peringatan ayat mutasyabihat
-- Jurnal tadabbur & muhasabah terenkripsi + "1-Click Convert to Habit"
-- Kalkulator zakat mal (harga emas terkini) + hitung mundur haul 354 hari, nominal terenkripsi
-- Kalibrasi Kemenag terhadap tabel resmi, Argon2id via WASM (`kdf` v2), i18n (EN, Arab RTL)
+- FSRS penuh & dataset mutasyabihat lengkap
+- Pelacak pemulihan kebiasaan buruk + amal pengganti
+- Argon2id via WASM (`kdf` v2), i18n (EN, Arab RTL)
 
 **Fase 3: Cloud & sosial**
 - PostgreSQL 16 + RLS dari skema acuan, endpoint push/pull delta sync dengan deteksi konflik `sync_version`

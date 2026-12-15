@@ -3,8 +3,8 @@
  * - Aset statis Next (/_next/static): cache-first (nama file sudah ber-hash)
  * - /api/*: tidak pernah di-cache (sinkronisasi ditangani outbox di IndexedDB)
  */
-const VERSION = "istiqamah-v1";
-const SHELL = ["/", "/tasks", "/settings", "/manifest.webmanifest", "/icon.svg"];
+const VERSION = "istiqamah-v2";
+const SHELL = ["/", "/tasks", "/amal", "/amal/tasbih", "/amal/tahfidz", "/amal/jurnal", "/amal/zakat", "/settings", "/manifest.webmanifest", "/icon.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

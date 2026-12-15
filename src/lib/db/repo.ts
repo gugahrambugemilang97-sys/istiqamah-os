@@ -70,12 +70,18 @@ export function stripLocalOnly(table: SyncTable, rec: Record<string, unknown>) {
 
 /* ---------------- Settings ---------------- */
 
+/**
+ * Ihtiyath preset Kemenag. Dzuhur 3 menit (bukan 2 seperti default SQL) karena
+ * hasil itulah yang cocok dengan tabel resmi Bimas Islam (lihat tests/kemenag-calibration).
+ */
+export const KEMENAG_IHTIYATH = { fajr: 2, dhuhr: 3, asr: 2, maghrib: 2, isha: 2 };
+
 export const DEFAULT_SETTINGS: UserFikihSettings = {
   user_id: LOCAL_USER_ID,
   calculation_method: "KEMENAG",
   madhab_asr: "SHAFI",
   hijri_offset: 0,
-  ihtiyath_minutes: { fajr: 2, dhuhr: 2, asr: 2, maghrib: 2, isha: 2 },
+  ihtiyath_minutes: KEMENAG_IHTIYATH,
   safar_threshold_km: 85,
   auto_dark_mode_maghrib: true,
   active_modules: { tahfidz: true, zakat: true, productivity: true, family: false },
